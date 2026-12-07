@@ -1,5 +1,5 @@
 [project]
-name = "safe-html"
+name = "panzi-safe-html"
 version = "1.0.0"
 description = "Strip HTML of unsafe constructs."
 readme = "README.md"
@@ -18,11 +18,11 @@ classifiers = [
 ignore = ["I001"]
 
 [project.scripts]
-safe-html = "safe_html:main"
+panzi-safe-html = "panzi_safe_html:main"
 
 [build-system]
 requires = ["setuptools >= 65.5.0"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-py-modules = ["safe_html"]
+py-modules = ["panzi_safe_html"]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 from typing import NotRequired, TypedDict, Mapping, Iterable
-from safe_html import safe_html, RelAction, DEFAULT_ALLOWED, FORM_TAGS, DEFAULT_UNWRAP
+from panzi_safe_html import safe_html, RelAction, DEFAULT_ALLOWED, FORM_TAGS, DEFAULT_UNWRAP
 
 import re
 import unittest
