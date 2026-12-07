@@ -2,7 +2,7 @@
 
 [![Test Status](https://img.shields.io/github/actions/workflow/status/panzi/python-safe-html/tests.yml)](https://github.com/panzi/python-safe-html/actions/workflows/tests.yml)
 [![Release](https://img.shields.io/github/v/tag/panzi/python-safe-html)](https://github.com/panzi/python-safe-html/tags)
-[![GNU Lesser General Public License Version 2](https://img.shields.io/github/license/panzi/python-safe-html)](https://github.com/panzi/python-safe-html/blob/main/LICENSE.txt)
+[![GNU Lesser General Public License Version 2.1](https://img.shields.io/github/license/panzi/python-safe-html?_=1)](https://github.com/panzi/python-safe-html/blob/main/LICENSE.txt)
 
 Strip HTML of unsafe constructs like scripts and styles.
 
