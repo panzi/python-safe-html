@@ -24,7 +24,7 @@ from html.parser import HTMLParser
 from io import StringIO
 from urllib.parse import urlparse
 
-__all__ = 'safe_html', 'SafeHtmlParser', 'RelAction',
+__all__ = 'RelAction', 'SafeHtmlParser', 'safe_html',
 
 class RelAction(Enum):
     Keep = 'keep'
