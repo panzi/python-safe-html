@@ -16,13 +16,15 @@
 #    You should have received a copy of the GNU Lesser General Public
 #    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 
-from typing import Final, TextIO
+from typing import Final, TextIO, Self
 from collections.abc import Iterable, Mapping
 from enum import Enum
 from html import escape as h
 from html.parser import HTMLParser
 from io import StringIO
 from urllib.parse import urlparse
+
+__all__ = 'safe_html', 'SafeHtmlParser', 'RelAction',
 
 class RelAction(Enum):
     Keep = 'keep'
@@ -219,8 +221,6 @@ DEFAULT_REL: Final[str] = 'noopener noreferrer'
 
 _SRCSET_TAGS = frozenset(('img', 'source'))
 
-__all__ = 'safe_html',
-
 def _has_anchestor(tagstack: list[str], anchestor_tag: str, stop_tag: str) -> bool:
     for tag in reversed(tagstack):
         if tag == stop_tag:
@@ -232,6 +232,27 @@ def _has_anchestor(tagstack: list[str], anchestor_tag: str, stop_tag: str) -> bo
     return False
 
 class SafeHtmlParser(HTMLParser):
+    """
+    If you don't want to simply process a HTML string, but want to process a larger
+    file and directly write the output to a file again you can use the `SafeHtmlParser`
+    class instead. The arguments of the constructor are the same as for the
+    `safe_html()` function, except for the `output` parameter (`TextIO`).
+
+    Don't forget to call the `close()` method at the end to ensure all buffered data
+    is processed. The class implements the context manager protocol so you can use
+    `with` for automatically calling the `close()` method.
+
+    **Example:**
+
+    ```Python
+    with (open('unsafe.html', 'rt') as infp,
+          open('safe.html', 'wt') as outfp,
+          SafeHtmlParser(outfp) as parser):
+        for line in infp:
+            parser.feed(line)
+    ```
+    """
+
     __slots__ = (
         '_allow_data',
         '_allowed',
@@ -494,6 +515,12 @@ class SafeHtmlParser(HTMLParser):
         while tagstack:
             self._handle_endtag(tagstack.pop())
 
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.close()
+
 def safe_html(
         html: str,
         *,
@@ -540,7 +567,6 @@ def safe_html(
         The cleaned safe HTML.
     """
 
-    
     fp = StringIO()
     parser = SafeHtmlParser(
         fp,

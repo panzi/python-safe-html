@@ -79,3 +79,45 @@ def safe_html(
   is parsed normally; if it’s true, it’s returned as is without being parsed.
 
 **Returns:** The cleaned safe HTML.
+
+```Python
+class SafeHtmlParser(HTMLParser):
+    def __init__(
+            self,
+            output: TextIO,
+            *,
+            allowed: Mapping[str|None, Iterable[str]]|list[str]|set[str] = DEFAULT_ALLOWED,
+            allowed_schemes: Iterable[str] = DEFAULT_ALLOWED_SCHEMES,
+            allow_data: bool = False,
+            unwrap: Iterable[str] = DEFAULT_UNWRAP,
+            rel: str = DEFAULT_REL,
+            rel_action: RelAction = RelAction.Replace,
+            scripting: bool = False,
+    ) -> None:
+      ...
+
+    def feed(self, data: str) -> None:
+      ...
+
+    def close(self) -> None:
+      ...
+```
+
+If you don't want to simply process a HTML string, but want to process a larger
+file and directly write the output to a file again you can use the `SafeHtmlParser`
+class instead. The arguments of the constructor are the same as for the
+`safe_html()` function, except for the `output` parameter (`TextIO`).
+
+Don't forget to call the `close()` method at the end to ensure all buffered data
+is processed. The class implements the context manager protocol so you can use
+`with` for automatically calling the `close()` method.
+
+**Example:**
+
+```Python
+with (open('unsafe.html', 'rt') as infp,
+      open('safe.html', 'wt') as outfp,
+      SafeHtmlParser(outfp) as parser):
+    for line in infp:
+        parser.feed(line)
+```
