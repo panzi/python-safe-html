@@ -409,7 +409,7 @@ class SafeHtmlParser(HTMLParser):
             self.clear_cdata_mode()
 
     def handle_endtag(self, tag: str) -> None:
-       if tag in _SELF_CLOSING:
+        if tag in _SELF_CLOSING:
             return
            
         tagstack = self._tag_stack
