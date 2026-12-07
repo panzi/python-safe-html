@@ -6,3 +6,5 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = "LGPL-2.1-only"
 dependencies = []
+[tool.ruff.lint]
+ignore = ["I001"]

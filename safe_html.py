@@ -16,12 +16,13 @@
 #    You should have received a copy of the GNU Lesser General Public
 #    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 
-from typing import TextIO, Final, Mapping, Iterable
-from urllib.parse import urlparse
-from html.parser import HTMLParser
-from html import escape as h
+from typing import Final, TextIO
+from collections.abc import Iterable, Mapping
 from enum import Enum
+from html import escape as h
+from html.parser import HTMLParser
 from io import StringIO
+from urllib.parse import urlparse
 
 class RelAction(Enum):
     Keep = 'keep'
@@ -140,9 +141,9 @@ DEFAULT_ALLOWED: Final[Mapping[str|None, Iterable[str]]] = {
     'details': _EMPTY_SET,
     'summary': _EMPTY_SET,
     'dfn': _EMPTY_SET,
-    'dd': _EMPTY_SET,
     'dl': _EMPTY_SET,
     'dd': _EMPTY_SET,
+    'dt': _EMPTY_SET,
     'ul': _EMPTY_SET,
     'ol': _EMPTY_SET,
     'li': _EMPTY_SET,
@@ -219,26 +220,26 @@ __all__ = 'safe_html',
 
 class SafeHtmlParser(HTMLParser):
     __slots__ = (
-        '_output',
-        '_ignore',
-        '_tag_stack',
+        '_allow_data',
         '_allowed',
         '_allowed_schemes',
-        '_allow_data',
-        '_unwrap',
+        '_ignore',
+        '_output',
         '_rel',
         '_rel_action',
+        '_tag_stack',
+        '_unwrap',
     )
 
-    _output: TextIO
-    _ignore: int
-    _tag_stack: list[str]
+    _allow_data: bool
     _allowed: Mapping[str|None, Iterable[str]]
     _allowed_schemes: Iterable[str]
-    _allow_data: bool
-    _unwrap: Iterable[str]
-    _rel: str
+    _ignore: int
+    _output: TextIO
     _rel_action: RelAction
+    _rel: str
+    _tag_stack: list[str]
+    _unwrap: Iterable[str]
 
     def __init__(
             self,
@@ -540,13 +541,13 @@ def _parse_allowed_tags(arg: str) -> Mapping[str|None, Iterable[str]]:
     return allowed
 
 def main() -> None:
-    import sys
     import argparse
+    import sys
 
     ap = argparse.ArgumentParser()
     ap.add_argument('--rel', metavar='VALUE', default=DEFAULT_REL, help=f'[default: {DEFAULT_REL!r}]')
     ap.add_argument('--rel-action', choices=[ra.value for ra in RelAction], default='replace',
-                    help=f'[default: replace]')
+                    help='[default: replace]')
     ap.add_argument('--allowed', metavar='"TAG,TAG:ATTR ATTR...,..."', type=_parse_allowed_tags, default=DEFAULT_ALLOWED)
     ap.add_argument('--allowed-schemes', metavar='http,https,mailto,...', type=_parse_comma_list, default=DEFAULT_ALLOWED_SCHEMES,
                     help=f'[default: {','.join(DEFAULT_ALLOWED_SCHEMES)}]')
