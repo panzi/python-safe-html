@@ -215,6 +215,14 @@ FORM_TAGS: Final[Mapping[str, Container[str]]] = {
     'output': _EMPTY_SET,
 }
 
+META_TAGS: Final[Mapping[str, Container[str]]] = {
+    'meta': frozenset(('content', 'name', 'charset', 'http-equiv')),
+    'title': _EMPTY_SET,
+    'base': _HREF_ATTR,
+}
+
+_KNOWN_TAGS: Final[Mapping[str|None, Container[str]]] = { **DEFAULT_ALLOWED, **META_TAGS, **FORM_TAGS }
+
 DEFAULT_UNWRAP: Final[frozenset[str]] = frozenset((
     'body', 'html', 'noscript', 'font', 'form', 'noframes',
 ))
@@ -296,8 +304,8 @@ class SafeHtmlParser(HTMLParser):
         self._tag_stack = []
 
         if isinstance(allowed, (list, set, frozenset)):
-            self._allowed = {tag: DEFAULT_ALLOWED.get(tag, _EMPTY_SET) for tag in allowed}
-            self._allowed[None] = DEFAULT_ALLOWED[None]
+            self._allowed = {tag: _KNOWN_TAGS.get(tag, _EMPTY_SET) for tag in allowed}
+            self._allowed[None] = _KNOWN_TAGS[None]
         else:
             self._allowed = allowed
 
@@ -590,14 +598,6 @@ def _parse_comma_list(arg: str) -> list[str]:
         return []
 
     return [item.strip() for item in arg.split(',')]
-
-META_TAGS: Final[Mapping[str, Container[str]]] = {
-    'meta': frozenset(('content', 'name', 'charset', 'http-equiv')),
-    'title': _EMPTY_SET,
-    'base': _HREF_ATTR,
-}
-
-_KNOWN_TAGS = { **DEFAULT_ALLOWED, **META_TAGS, **FORM_TAGS }
 
 def _parse_allowed_tags(arg: str) -> Mapping[str|None, Container[str]]:
     allowed: dict[str|None, Container[str]] = {}
