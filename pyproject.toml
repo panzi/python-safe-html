@@ -5,6 +5,24 @@ description = "Strip HTML of unsafe constructs."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "LGPL-2.1-only"
+authors = [ { name = "Mathias Panzenböck" } ]
 dependencies = []
+keywords = ["html"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Text Processing :: Markup :: HTML",
+]
+
 [tool.ruff.lint]
 ignore = ["I001"]
+
+[project.scripts]
+safe-html = "safe_html:main"
+
+[build-system]
+requires = ["setuptools >= 65.5.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = ["safe_html"]
