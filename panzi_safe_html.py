@@ -17,7 +17,7 @@
 #    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 
 from typing import Final, TextIO, Self
-from collections.abc import Iterable, Mapping
+from collections.abc import Container, Mapping
 from enum import Enum
 from html import escape as h
 from html.parser import HTMLParser
@@ -53,7 +53,7 @@ _HREF_ATTR: frozenset[str] = frozenset(('href', ))
 _BACKGROUND_ATTR: frozenset[str] = frozenset(('background', ))
 _CITE_ATTR: frozenset[str] = frozenset(('cite', ))
 
-_URL_ATTRS: dict[str, Iterable[str]] = {
+_URL_ATTRS: dict[str, Container[str]] = {
     'form': frozenset(('action', )),
     'a':    _HREF_ATTR,
     'link': _HREF_ATTR,
@@ -92,13 +92,13 @@ _URL_ATTRS: dict[str, Iterable[str]] = {
     # TODO: SVG support
 }
 
-_EMPTY_SET: Iterable[str] = frozenset()
+_EMPTY_SET: Container[str] = frozenset()
 
 _TD_ATTRS = frozenset(('colspan', 'rowspan'))
 
-DEFAULT_ALLOWED_SCHEMES: Final[Iterable[str]] = frozenset(('http', 'https', 'mailto'))
+DEFAULT_ALLOWED_SCHEMES: Final[Container[str]] = frozenset(('http', 'https', 'mailto'))
 
-DEFAULT_ALLOWED: Final[Mapping[str|None, Iterable[str]]] = {
+DEFAULT_ALLOWED: Final[Mapping[str|None, Container[str]]] = {
     None: frozenset(('lang', 'dir', 'title', 'aria-label', 'aria-hidden', 'aria-description', 'aria-braillelabel', 'aria-brailleroledescription')),
     'b': _EMPTY_SET,
     'i': _EMPTY_SET,
@@ -196,7 +196,7 @@ _INPUT_STUFF = ('readonly', 'disabled', 'name', 'required')
 _SUBMIT_STUFF = ('formaction', 'formtarget', 'formmethod', 'formenctype')
 
 # Use allowed = { **DEFAULT_ALLOWED | FORM_TAGS } to also allow form tags.
-FORM_TAGS: Final[Mapping[str, Iterable[str]]] = {
+FORM_TAGS: Final[Mapping[str, Container[str]]] = {
     'form': frozenset(('action', 'method', 'enctype', 'target')),
     'button': frozenset((*_INPUT_STUFF, 'type', 'value', *_SUBMIT_STUFF)),
     'input': frozenset((*_INPUT_STUFF, 'type', 'value', 'checked', 'switch', 'colorspace', 'alpha',
@@ -268,23 +268,23 @@ class SafeHtmlParser(HTMLParser):
     )
 
     _allow_data: bool
-    _allowed: Mapping[str|None, Iterable[str]]
-    _allowed_schemes: Iterable[str]
+    _allowed: Mapping[str|None, Container[str]]
+    _allowed_schemes: Container[str]
     _ignore: int
     _output: TextIO
     _rel_action: RelAction
     _rel: str
     _tag_stack: list[str]
-    _unwrap: Iterable[str]
+    _unwrap: Container[str]
 
     def __init__(
             self,
             output: TextIO,
             *,
-            allowed: Mapping[str|None, Iterable[str]]|list[str]|set[str] = DEFAULT_ALLOWED,
-            allowed_schemes: Iterable[str] = DEFAULT_ALLOWED_SCHEMES,
+            allowed: Mapping[str|None, Container[str]]|list[str]|set[str]|frozenset[str] = DEFAULT_ALLOWED,
+            allowed_schemes: Container[str] = DEFAULT_ALLOWED_SCHEMES,
             allow_data: bool = False,
-            unwrap: Iterable[str] = DEFAULT_UNWRAP,
+            unwrap: Container[str] = DEFAULT_UNWRAP,
             rel: str = DEFAULT_REL,
             rel_action: RelAction = RelAction.Replace,
             scripting: bool = False,
@@ -526,10 +526,10 @@ class SafeHtmlParser(HTMLParser):
 def safe_html(
         html: str,
         *,
-        allowed: Mapping[str|None, Iterable[str]]|list[str] = DEFAULT_ALLOWED,
-        allowed_schemes: Iterable[str] = DEFAULT_ALLOWED_SCHEMES,
+        allowed: Mapping[str|None, Container[str]]|list[str]|set[str]|frozenset[str] = DEFAULT_ALLOWED,
+        allowed_schemes: Container[str] = DEFAULT_ALLOWED_SCHEMES,
         allow_data: bool = False,
-        unwrap: Iterable[str] = DEFAULT_UNWRAP,
+        unwrap: Container[str] = DEFAULT_UNWRAP,
         rel: str = DEFAULT_REL,
         rel_action: RelAction = RelAction.Replace,
         scripting: bool = False,
@@ -591,7 +591,7 @@ def _parse_comma_list(arg: str) -> list[str]:
 
     return [item.strip() for item in arg.split(',')]
 
-META_TAGS: Final[Mapping[str, Iterable[str]]] = {
+META_TAGS: Final[Mapping[str, Container[str]]] = {
     'meta': frozenset(('content', 'name', 'charset', 'http-equiv')),
     'title': _EMPTY_SET,
     'base': _HREF_ATTR,
@@ -599,8 +599,8 @@ META_TAGS: Final[Mapping[str, Iterable[str]]] = {
 
 _KNOWN_TAGS = { **DEFAULT_ALLOWED, **META_TAGS, **FORM_TAGS }
 
-def _parse_allowed_tags(arg: str) -> Mapping[str|None, Iterable[str]]:
-    allowed: dict[str|None, Iterable[str]] = {}
+def _parse_allowed_tags(arg: str) -> Mapping[str|None, Container[str]]:
+    allowed: dict[str|None, Container[str]] = {}
 
     arg = arg.strip()
     if arg:
@@ -636,7 +636,7 @@ def main() -> None:
 
     args = ap.parse_args()
     files: list[str] = args.files
-    allowed: Mapping[str|None, Iterable[str]] = args.allowed
+    allowed: Mapping[str|None, Container[str]] = args.allowed
     allowed_schemes: frozenset[str] = frozenset(args.allowed_schemes)
     allow_data: bool = args.allow_data
     unwrap: frozenset[str] = frozenset(args.unwrap)
