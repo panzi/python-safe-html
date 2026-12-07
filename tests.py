@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 
-from typing import NotRequired, TypedDict, Mapping, Iterable, Match
+from typing import NotRequired, TypedDict
+from collections.abc import Container, Mapping
 from panzi_safe_html import safe_html, RelAction, DEFAULT_ALLOWED, FORM_TAGS, DEFAULT_UNWRAP
 
 import re
 import unittest
 
 class Args(TypedDict):
-    allowed: NotRequired[Mapping[str|None, Iterable[str]]|list[str]]
-    allowed_schemes: NotRequired[Iterable[str]]
+    allowed: NotRequired[Mapping[str|None, Container[str]]|list[str]|set[str]|frozenset[str]]
+    allowed_schemes: NotRequired[Container[str]]
     allow_data: NotRequired[bool]
-    unwrap: NotRequired[Iterable[str]]
+    unwrap: NotRequired[Container[str]]
     rel: NotRequired[str]
     rel_action: NotRequired[RelAction]
     scripting: NotRequired[bool]
@@ -218,7 +219,7 @@ class TestBrokenHtml(unittest.TestCase):
 NON_IDENT = re.compile(r'[^a-zA-Z0-9_]')
 UNDERLINES = re.compile(r'__+')
 
-def _non_ident_sub(m: Match[str]) -> str:
+def _non_ident_sub(m: re.Match[str]) -> str:
     match m[0]:
         case '<': return 'less_than'
         case '>': return 'greater_than'
