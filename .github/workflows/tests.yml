@@ -22,3 +22,8 @@ jobs:
     - name: Tests
       run: |
         ./tests.py --verbose
+
+    - name: Type Checking
+      uses: astral-sh/ruff-action@v4.1.0
+      with:
+        src: "./safe_html.py"

@@ -244,7 +244,7 @@ class SafeHtmlParser(HTMLParser):
             self,
             output: TextIO,
             *,
-            allowed: Mapping[str|None, Iterable[str]]|list[str] = DEFAULT_ALLOWED,
+            allowed: Mapping[str|None, Iterable[str]]|list[str]|set[str] = DEFAULT_ALLOWED,
             allowed_schemes: Iterable[str] = DEFAULT_ALLOWED_SCHEMES,
             allow_data: bool = False,
             unwrap: Iterable[str] = DEFAULT_UNWRAP,
@@ -258,7 +258,7 @@ class SafeHtmlParser(HTMLParser):
         self._ignore = 0
         self._tag_stack = []
 
-        if isinstance(allowed, list):
+        if isinstance(allowed, (list, set, frozenset)):
             self._allowed = {tag: DEFAULT_ALLOWED.get(tag, _EMPTY_SET) for tag in allowed}
             self._allowed[None] = DEFAULT_ALLOWED[None]
         else:

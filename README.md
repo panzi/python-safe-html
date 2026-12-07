@@ -38,7 +38,7 @@ print(html)
 def safe_html(
         html: str,
         *,
-        allowed: Mapping[str|None, Iterable[str]]|list[str] = DEFAULT_ALLOWED,
+        allowed: Mapping[str|None, Iterable[str]]|list[str]|set[str] = DEFAULT_ALLOWED,
         allowed_schemes: Iterable[str] = DEFAULT_ALLOWED_SCHEMES,
         allow_data: bool = False,
         unwrap: Iterable[str] = DEFAULT_UNWRAP,
