@@ -35,7 +35,7 @@ _TEST_DATA: list[TestData] = [
     {
         'name': 'JavaScript Link',
         'html': '''<a href="javascript:alert('pwned')">Hello</a> World''',
-        'result': '<a rel="noopener noreferrer">Hello</a> World',
+        'result': '<a>Hello</a> World',
     },
     {
         'name': 'Multiline script tag',
@@ -90,6 +90,15 @@ alert("pwned")
         'html': '''<FORM action=" JavaScript:alert('pwned') " onsubmit ="alert('pwned')"><button type="submit">Submit</button></FORM>''',
         'result': '<form><button type="submit">Submit</button></form>',
     },
+    {
+        'name': 'README Example',
+        'html': '''\
+<a href="javascript:alert('pwned')">Hello</a>
+<a href="https://example.com/" onclick="alert('pwned')">World</a>''',
+        'result': '''\
+<a>Hello</a>
+<a href="https://example.com/" rel="noopener noreferrer">World</a>''',
+    }
 
     # TODO: more tests
 ]

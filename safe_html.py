@@ -318,6 +318,7 @@ class SafeHtmlParser(HTMLParser):
                 out.write(tag)
 
                 has_rel = False
+                has_href = False
 
                 for attr_name, attr_value in attrs:
                     aname = attr_name.casefold()
@@ -340,6 +341,9 @@ class SafeHtmlParser(HTMLParser):
                                 continue
 
                             attr_value = stripped
+
+                            if aname == 'href':
+                                has_href = True
 
                             # TODO: only allow certain origins
 
@@ -390,7 +394,7 @@ class SafeHtmlParser(HTMLParser):
                         out.write(h(attr_value))
                     out.write('"')
 
-                if not has_rel and tag == 'a' and self._rel_action != RelAction.Keep:
+                if not has_rel and tag == 'a' and self._rel_action != RelAction.Keep and has_href:
                     out.write(' rel="')
                     out.write(h(self._rel))
                     out.write('"')
@@ -476,6 +480,8 @@ def safe_html(
           - `RelAction.Keep`: keep the original value of the `rel` attribute
           - `RelAction.Replace` (default): replace the value of the `rel` attribute with the passed value
           - `RelAction.Append`: append the passed value to the value of the `rel` attribute
+
+          If there was no `rel` attribute it is added, but only if there is a `href` attribute.
 
         scripting: If scripting is False (the default), the content of the noscript element
           is parsed normally; if it’s true, it’s returned as is without being parsed.

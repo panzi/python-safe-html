@@ -1,5 +1,9 @@
 # Safe HTML
 
+[![Test Status](https://img.shields.io/github/actions/workflow/status/panzi/python-safe-html/tests.yml)](https://github.com/panzi/python-safe-html/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/tag/panzi/python-safe-html)](https://github.com/panzi/python-safe-html/tags)
+[![GNU Lesser General Public License Version 2](https://img.shields.io/github/license/panzi/python-safe-html)](https://github.com/panzi/python-safe-html/blob/main/LICENSE.txt)
+
 Strip HTML of unsafe constructs like scripts and styles.
 
 This uses Python's built-in HTML parser and isn't a fully HTML5 compliant HTML
@@ -15,12 +19,63 @@ support.
 ## Example
 
 ```Python
-html = '''<a href="javascript:alert('pwned')">Hello</a> <a href="https://example.com/" onclick="alert('pwned')">World</a>'''
+html = '''\
+<a href="javascript:alert('pwned')">Hello</a>
+<a href="https://example.com/" onclick="alert('pwned')">World</a>'''
 html = safe_html(html)
 print(html)
 ```
 
 **Output:**
 ```HTML
-<a rel="noopener noreferer">Hello</a> <a href="https://example.com/" rel="noopener noreferer">World</a>
+<a>Hello</a>
+<a href="https://example.com/" rel="noopener noreferrer">World</a>
 ```
+
+## API
+
+```Python
+def safe_html(
+        html: str,
+        *,
+        allowed: Mapping[str|None, Iterable[str]]|list[str] = DEFAULT_ALLOWED,
+        allowed_schemes: Iterable[str] = DEFAULT_ALLOWED_SCHEMES,
+        allow_data: bool = False,
+        unwrap: Iterable[str] = DEFAULT_UNWRAP,
+        rel: str = DEFAULT_REL,
+        rel_action: RelAction = RelAction.Replace,
+        scripting: bool = False,
+) -> str:
+```
+
+**Args:**
+
+* **html:** The unsafe HTML to clean up.
+
+* **allowed:** The allowed HTML tags and their allowed attributes (`Mapping[str|None, Iterable[str]]`).
+  Common attributes that are allowed on all elements are passed via the `None` key. Instead of a
+  mapping you can pass a list of tag names (`list[str]`) and it will take default allowed attributes
+  for those tags.
+
+* **allowed_schemes:** The URL schemes that are allowed in links and embedded media. Relative (`/foo`,
+  `bar.html`, `#element`) and scheme-relative (`//example.com/`) URLs are always allowed.
+  Default: `{'http', 'https', 'mailto'}`
+
+* **allow_data:** Allow `data-*` attributes. Default: `False`
+
+* **unwrap:** A list of tags to unwrap. Unwrapping means that the start and end tag are ommited, but
+  the content of the element is included in the output.
+
+* **rel:** The value for `rel` attributes of `<a>` elements. Default: `"noopener noreferrer"`
+
+* **rel_action:** Action to perform on `rel` attributes of `<a>` elements.
+  - `RelAction.Keep`: keep the original value of the `rel` attribute
+  - `RelAction.Replace` (default): replace the value of the `rel` attribute with the passed value
+  - `RelAction.Append`: append the passed value to the value of the `rel` attribute
+
+  If there was no `rel` attribute it is added, but only if there is a `href` attribute.
+
+* **scripting:** If scripting is False (the default), the content of the noscript element
+  is parsed normally; if it’s true, it’s returned as is without being parsed.
+
+**Returns:** The cleaned safe HTML.
