@@ -165,6 +165,7 @@ DEFAULT_ALLOWED: Final[Mapping[str|None, Iterable[str]]] = {
     'var': _EMPTY_SET,
     'kbd': _EMPTY_SET,
     'address': _EMPTY_SET,
+    'header': _EMPTY_SET,
     'article': _EMPTY_SET,
     'bdi': _EMPTY_SET,
     'bdo': _EMPTY_SET,
@@ -175,6 +176,7 @@ DEFAULT_ALLOWED: Final[Mapping[str|None, Iterable[str]]] = {
     'rt': _EMPTY_SET,
     'rb': _EMPTY_SET, # deprecated
     'rtc': _EMPTY_SET, # deprecated
+    'fieldset': _EMPTY_SET,
     'legend': _EMPTY_SET,
     'label': _EMPTY_SET,
     'data': frozenset(('value', )),
