@@ -6,10 +6,10 @@
 
 Strip HTML of unsafe constructs like scripts and styles.
 
-This uses Python's built-in HTML parser and isn't a fully HTML5 compliant HTML
-parser, but it does handle known void tags (like `<img>`) and the most common
-cases of non-nestable auto-closing tags (like `<p>`). The output will have
-balanced start and end tags.
+This uses Python's built-in HTML parser which isn't fully HTML5 compliant, but
+library does handle known void tags (like `<img>`) and the most common cases of
+non-nestable auto-closing tags (like `<p>`). The output will have balanced start
+and end tags.
 
 This is based on an allow-list for tags and attributes. Unknown tags/attributes
 are discarded. You can pass your own list of tags/attributes in case you need
