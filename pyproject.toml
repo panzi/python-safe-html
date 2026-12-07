@@ -1,0 +1,8 @@
+[project]
+name = "safe-html"
+version = "1.0.0"
+description = "Strip HTML of unsafe constructs."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "LGPL-2.1-only"
+dependencies = []
