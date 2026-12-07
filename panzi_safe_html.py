@@ -254,7 +254,7 @@ class SafeHtmlParser(HTMLParser):
 
     **Example:**
 
-    ```Python
+    ```
     with (open('unsafe.html', 'rt') as infp,
           open('safe.html', 'wt') as outfp,
           SafeHtmlParser(outfp) as parser):
