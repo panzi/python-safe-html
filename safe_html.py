@@ -410,18 +410,18 @@ class SafeHtmlParser(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         if tag in _SELF_CLOSING:
+            # browsers turn these into empty elements, though
             return
            
         tagstack = self._tag_stack
 
-        if tag in tagstack and tagstack[-1] != tag:
+        if tagstack and tagstack[-1] != tag and tag in tagstack:
             while (top := tagstack.pop()) != tag:
                 self._handle_endtag(top)
 
-        if tagstack:
+        if tagstack and tagstack[-1] == tag:
             tagstack.pop()
-
-        self._handle_endtag(tag)
+            self._handle_endtag(tag)
 
     def _handle_endtag(self, tag: str) -> None:
         if self._ignore:
