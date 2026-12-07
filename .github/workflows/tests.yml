@@ -26,4 +26,4 @@ jobs:
     - name: Type Checking
       uses: astral-sh/ruff-action@v4.1.0
       with:
-        src: "./safe_html.py"
+        src: "./panzi_safe_html.py"
