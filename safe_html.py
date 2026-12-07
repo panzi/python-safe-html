@@ -404,10 +404,14 @@ class SafeHtmlParser(HTMLParser):
 
         if tag in _SELF_CLOSING:
             self._tag_stack.pop()
-            self._handle_endtag(tag)
+            if self._ignore;
+                self._ignore -= 1
             self.clear_cdata_mode()
 
     def handle_endtag(self, tag: str) -> None:
+       if tag in _SELF_CLOSING:
+            return
+           
         tagstack = self._tag_stack
 
         if tag in tagstack and tagstack[-1] != tag:
@@ -424,7 +428,7 @@ class SafeHtmlParser(HTMLParser):
             self._ignore -= 1
             return
 
-        if tag not in _SELF_CLOSING and tag not in self._unwrap:
+        if tag not in self._unwrap:
             out = self._output
             out.write('</')
             out.write(tag)
