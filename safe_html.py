@@ -404,7 +404,7 @@ class SafeHtmlParser(HTMLParser):
 
         if tag in _SELF_CLOSING:
             self._tag_stack.pop()
-            if self._ignore;
+            if self._ignore:
                 self._ignore -= 1
             self.clear_cdata_mode()
 
