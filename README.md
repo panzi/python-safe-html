@@ -6,7 +6,7 @@
 
 Strip HTML of unsafe constructs like scripts and styles.
 
-This uses Python's built-in HTML parser which isn't fully HTML5 compliant, but
+This uses Python's built-in HTML parser which isn't fully HTML5 compliant, but this
 library does handle known void tags (like `<img>`) and the most common cases of
 non-nestable auto-closing tags (like `<p>`). The output will have balanced start
 and end tags.
@@ -16,9 +16,11 @@ are discarded. You can pass your own list of tags/attributes in case you need
 something different than the defaults. The defaults do not include SVG or MathML
 support.
 
-## Example
+## Examples
 
 ```Python
+from panzi_safe_html import safe_html
+
 html = '''\
 <a href="javascript:alert('pwned')">Hello</a>
 <a href="https://example.com/" onclick="alert('pwned')">World</a>'''
@@ -31,6 +33,82 @@ print(html)
 <a>Hello</a>
 <a href="https://example.com/" rel="noopener noreferrer">World</a>
 ```
+
+This library also improves some sloppy HTML, e.g.:
+
+<table>
+<thead><tr><th>Input</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td>
+
+```HTML
+<br/>
+```
+
+</td><td>
+
+```HTML
+<br>
+```
+
+</td></tr>
+
+<tr><td>
+
+```HTML
+</p>
+```
+
+</td><td>
+
+```HTML
+<p></p>
+```
+
+</td></tr>
+
+<tr><td>
+
+```HTML
+<ul>
+<li>item 1
+<li>item 2
+```
+
+</td><td>
+
+```HTML
+<ul>
+<li>item 1
+</li><li>item 2
+</li></ul>
+```
+
+</td></tr>
+
+<tr><td>
+
+```HTML
+<p><b>Paragraph
+<dl>
+  <dd>Thing
+  <dt>Definition
+```
+
+</td><td>
+
+```HTML
+<p><b>Paragraph
+</b></p><dl>
+  <dd>Thing
+  </dd><dt>Definition
+</dt></dl>
+```
+
+</td></tr>
+
+</tbody>
+</table>
 
 ## API
 
@@ -115,6 +193,8 @@ is processed. The class implements the context manager protocol so you can use
 **Example:**
 
 ```Python
+from panzi_safe_html import SafeHtmlParser
+
 with (open('unsafe.html', 'rt') as infp,
       open('safe.html', 'wt') as outfp,
       SafeHtmlParser(outfp) as parser):

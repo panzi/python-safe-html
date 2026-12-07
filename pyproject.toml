@@ -14,6 +14,11 @@ classifiers = [
     "Topic :: Text Processing :: Markup :: HTML",
 ]
 
+[project.urls]
+Homepage = "https://github.com/panzi/python-safe-html"
+Source = "https://github.com/panzi/python-safe-html"
+Tracker = "https://github.com/panzi/python-safe-html/issues"
+
 [tool.ruff.lint]
 ignore = ["I001"]
 
