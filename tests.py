@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-from typing import NotRequired, TypedDict, Mapping, Iterable
+from typing import NotRequired, TypedDict, Mapping, Iterable, Match
 from panzi_safe_html import safe_html, RelAction, DEFAULT_ALLOWED, FORM_TAGS, DEFAULT_UNWRAP
 
 import re
@@ -21,12 +21,7 @@ class TestData(TypedDict):
     result: str
     args: NotRequired[Args]
 
-_TEST_DATA: list[TestData] = [
-    {
-        'name': 'Empty',
-        'html': '',
-        'result': '',
-    },
+_UNSAFE_TEST_DATA: list[TestData] = [
     {
         'name': 'Simple script tag',
         'html': '''H<script>alert("pwned")</script>ello <noscript>World</noscript>''',
@@ -98,38 +93,163 @@ alert("pwned")
         'result': '''\
 <a>Hello</a>
 <a href="https://example.com/" rel="noopener noreferrer">World</a>''',
-    }
+    },
+    {
+        'name': 'commnet',
+        'html': '<!-- comment -->',
+        'result': '',
+    },
+    {
+        'name': 'doctype',
+        'html': '<!DOCTYPE html>',
+        'result': '',
+    },
+    {
+        'name': 'processing instruction',
+        'html': '<?xml version="1.0" encoding="UTF-8" ?>',
+        'result': '',
+    },
+    {
+        'name': 'cdata',
+        'html': '<![CDATA[ <foo> ]]>',
+        'result': '',
+    },
 
     # TODO: more tests
 ]
 
-class SafeHtmlTests(unittest.TestCase):
-    pass
+_BROKEN_TEST_DATA: list[TestData] = [
+    {
+        'name': 'Empty',
+        'html': '',
+        'result': '',
+    },
+    {
+        'name': 'broken <',
+        'html': 'foo < bar',
+        'result': 'foo &lt; bar',
+    },
+    {
+        'name': 'broken >',
+        'html': 'foo > bar',
+        'result': 'foo &gt; bar',
+    },
+    {
+        'name': 'broken &',
+        'html': 'foo & bar',
+        'result': 'foo &amp; bar',
+    },
+    {
+        'name': 'broken entity',
+        'html': 'foo &nosuchentity; bar',
+        'result': 'foo &amp;nosuchentity; bar',
+    },
+    {
+        'name': 'paragraphs',
+        'html': '''\
+<p>par 1
+<p>par 2 <b>bold <i>bold and italic
+<p>par 3
+''',
+        'result': '''\
+<p>par 1
+</p><p>par 2 <b>bold <i>bold and italic
+</i></b></p><p>par 3
+</p>''',
+    },
+    {
+        'name': 'definition lists',
+        'html': '''\
+<dl>
+<dt>thing 1</dt>
+<dd>def 1
+<dt>thing 2
+<dt>thing 3
+<dd>def <b><i>3
+<dt>thing 4
+''',
+        'result': '''\
+<dl>
+<dt>thing 1</dt>
+<dd>def 1
+</dd><dt>thing 2
+</dt><dt>thing 3
+</dt><dd>def <b><i>3
+</i></b></dd><dt>thing 4
+</dt></dl>''',
+    },
+    {
+        'name': 'self closing void',
+        'html': '<img/>',
+        'result': '<img>',
+    },
+    {
+        'name': 'self closing non-void',
+        'html': '<p/>',
+        'result': '<p></p>',
+    },
+    {
+        'name': 'void with close tag',
+        'html': '<br></br>',
+        'result': '<br><br>',
+    },
+    {
+        'name': 'wrong nesting',
+        'html': '<p><details></details></p>',
+        'result': '<p></p><details></details><p></p>',
+    },
+    {
+        'name': 'stray close tags',
+        'html': '</br></p>',
+        'result': '<br><p></p>',
+    },
+]
 
-NON_IDENT = re.compile(r'[^a-zA-Z0-9_]+')
+class TestUnsafeHtml(unittest.TestCase):
+    """
+    Testing stripping unsafe constructs from HTML.
+    """
 
-def _make_test_func(test_index: int, test_data: TestData) -> None:
+class TestBrokenHtml(unittest.TestCase):
+    """
+    Testing fixing of broken HTML.
+    """
+
+NON_IDENT = re.compile(r'[^a-zA-Z0-9_]')
+UNDERLINES = re.compile(r'__+')
+
+def _non_ident_sub(m: Match[str]) -> str:
+    match m[0]:
+        case '<': return 'less_than'
+        case '>': return 'greater_than'
+        case '&': return 'ampersand'
+        case _: return '_'
+
+def _make_test_func(cls: type, test_index: int, test_data: TestData) -> None:
     html = test_data['html']
     args = test_data.get('args')
     name = test_data.get("name") or f'Test {test_index + 1}'
     expected = test_data['result']
 
-    def test_func(self: SafeHtmlTests):
+    def test_func(self: unittest.TestCase):
         actual = safe_html(html, **args) if args else safe_html(html)
         self.assertEqual(expected, actual)
 
-    func_name = NON_IDENT.sub('_', name).strip('_').casefold().removeprefix('test_')
+    func_name = UNDERLINES.sub('_', NON_IDENT.sub(_non_ident_sub, name)).strip('_').casefold().removeprefix('test_')
     func_name = f'test_{func_name}'
     test_func.__name__ = func_name
     test_func.__doc__ = name
 
-    if hasattr(SafeHtmlTests, func_name):
+    if hasattr(cls, func_name):
         raise NameError(f'name conflict for {func_name}')
 
-    setattr(SafeHtmlTests, func_name, test_func)
+    setattr(cls, func_name, test_func)
 
-for _test_index, _test_data in enumerate(_TEST_DATA):
-    _make_test_func(_test_index, _test_data)
+for _test_index, _test_data in enumerate(_UNSAFE_TEST_DATA):
+    _make_test_func(TestUnsafeHtml, _test_index, _test_data)
+
+for _test_index, _test_data in enumerate(_BROKEN_TEST_DATA):
+    _make_test_func(TestBrokenHtml, _test_index, _test_data)
 
 if __name__ == '__main__':
     unittest.main()

@@ -218,6 +218,16 @@ _SRCSET_TAGS = frozenset(('img', 'source'))
 
 __all__ = 'safe_html',
 
+def _has_anchestor(tagstack: list[str], anchestor_tag: str, stop_tag: str) -> bool:
+    for tag in reversed(tagstack):
+        if tag == stop_tag:
+            return False
+
+        if tag == anchestor_tag:
+            return True
+
+    return False
+
 class SafeHtmlParser(HTMLParser):
     __slots__ = (
         '_allow_data',
@@ -283,9 +293,21 @@ class SafeHtmlParser(HTMLParser):
                     if top == 'p':
                         break
 
-            elif tag == 'dt' and tagstack[-1] == 'dd':
-                top = tagstack.pop()
-                self._handle_endtag(top)
+            elif tag == 'dt' and _has_anchestor(tagstack, 'dd', 'dl'):
+                while tagstack:
+                    top = tagstack.pop()
+                    self._handle_endtag(top)
+
+                    if top == 'dd':
+                        break
+
+            elif tag == 'dd' and _has_anchestor(tagstack, 'dt', 'dl'):
+                while tagstack:
+                    top = tagstack.pop()
+                    self._handle_endtag(top)
+
+                    if top == 'dt':
+                        break
 
             elif tag in _CLOSE_OPTIONAL and tag in tagstack:
                 while tagstack:
@@ -408,11 +430,23 @@ class SafeHtmlParser(HTMLParser):
                 self._ignore -= 1
             self.clear_cdata_mode()
 
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.handle_starttag(tag, attrs)
+
+        if tag not in _SELF_CLOSING:
+            self.handle_endtag(tag)
+
     def handle_endtag(self, tag: str) -> None:
         if tag in _SELF_CLOSING:
-            # browsers turn these into empty elements, though
+            if not self._ignore and tag not in self._unwrap:
+                # Unexpected close tag!
+                # Browsers interpret this as an extra void element.
+                out = self._output
+                out.write('<')
+                out.write(tag)
+                out.write('>')
             return
-           
+
         tagstack = self._tag_stack
 
         if tagstack and tagstack[-1] != tag and tag in tagstack:
@@ -422,6 +456,17 @@ class SafeHtmlParser(HTMLParser):
         if tagstack and tagstack[-1] == tag:
             tagstack.pop()
             self._handle_endtag(tag)
+        else:
+            if not self._ignore and tag not in self._unwrap:
+                # Unexpected close tag!
+                # Browsers interpret this as an extra empty element.
+                out = self._output
+                out.write('<')
+                out.write(tag)
+                out.write('>')
+                out.write('</')
+                out.write(tag)
+                out.write('>')
 
     def _handle_endtag(self, tag: str) -> None:
         if self._ignore:
@@ -436,9 +481,6 @@ class SafeHtmlParser(HTMLParser):
 
     def handle_data(self, data: str) -> None:
         if self._ignore:
-            return
-
-        if self._tag_stack and self._tag_stack[-1] in _SELF_CLOSING:
             return
 
         self._output.write(h(data))
