@@ -212,6 +212,7 @@ FORM_TAGS: Final[Mapping[str, Iterable[str]]] = {
     'optgroup': frozenset(('label', )),
     'progress': frozenset((*_INPUT_STUFF, 'value', 'max')),
     'meter': frozenset((*_INPUT_STUFF, 'value', 'min', 'max', 'low', 'high', 'optimum')),
+    'output': _EMPTY_SET,
 }
 
 DEFAULT_UNWRAP: Final[frozenset[str]] = frozenset((
