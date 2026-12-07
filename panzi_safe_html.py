@@ -187,6 +187,7 @@ DEFAULT_ALLOWED: Final[Mapping[str|None, Iterable[str]]] = {
     'marquee': _EMPTY_SET, # deprecated
     'blink': _EMPTY_SET, # deprecated
     'nobr': _EMPTY_SET, # deprecated
+    'center': _EMPTY_SET, # deprecated
     'div': _EMPTY_SET,
     'span': _EMPTY_SET,
 }
