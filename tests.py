@@ -241,7 +241,7 @@ def _make_test_func(cls: type, test_index: int, test_data: TestData) -> None:
     test_func.__doc__ = name
 
     if hasattr(cls, func_name):
-        raise NameError(f'name conflict for {func_name}')
+        raise NameError(f'name conflict for {cls.__name__}.{func_name}')
 
     setattr(cls, func_name, test_func)
 
