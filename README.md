@@ -131,6 +131,12 @@ This library also improves some sloppy HTML, e.g.:
 </tbody>
 </table>
 
+You can also run the module as a CLI command (see `--help` for all options):
+
+```bash
+python -m panzi_safe_html unsafe.html --output safe.html
+```
+
 ## API
 
 ```Python
