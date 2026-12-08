@@ -549,8 +549,8 @@ def safe_html(
 
         allowed: The allowed HTML tags and their allowed attributes (`Mapping[str|None, Container[str]]`).
           Common attributes that are allowed on all elements are passed via the `None` key. Instead of a
-          mapping you can pass a list of tag names (`list[str]`) and it will take default allowed attributes
-          for those tags.
+          mapping you can pass a list of tag names (`list[str]|set[str]|frozenset[str]`) and it will take
+          default allowed attributes for those tags.
 
         allowed_schemes: The URL schemes that are allowed in links and embedded media. Relative (`/foo`,
           `bar.html`, `#element`) and scheme-relative (`//example.com/`) URLs are always allowed.

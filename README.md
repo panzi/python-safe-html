@@ -116,7 +116,7 @@ This library also improves some sloppy HTML, e.g.:
 def safe_html(
         html: str,
         *,
-        allowed: Mapping[str|None, Container[str]]|list[str]|set[str] = DEFAULT_ALLOWED,
+        allowed: Mapping[str|None, Container[str]]|list[str]|set[str]|frozenset[str] = DEFAULT_ALLOWED,
         allowed_schemes: Container[str] = DEFAULT_ALLOWED_SCHEMES,
         allow_data: bool = False,
         unwrap: Container[str] = DEFAULT_UNWRAP,
@@ -132,8 +132,8 @@ def safe_html(
 
 * **allowed:** The allowed HTML tags and their allowed attributes (`Mapping[str|None, Container[str]]`).
   Common attributes that are allowed on all elements are passed via the `None` key. Instead of a
-  mapping you can pass a list of tag names (`list[str]`) and it will take default allowed attributes
-  for those tags.
+  mapping you can pass a list of tag names (`list[str]|set[str]|frozenset[str]`) and it will take
+  default allowed attributes for those tags.
 
 * **allowed_schemes:** The URL schemes that are allowed in links and embedded media. Relative (`/foo`,
   `bar.html`, `#element`) and scheme-relative (`//example.com/`) URLs are always allowed.
