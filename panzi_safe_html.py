@@ -378,9 +378,9 @@ class SafeHtmlParser(HTMLParser):
                 has_srcset = tag in _SRCSET_TAGS
                 allow_data = self._allow_data
 
-                out = self._output
-                out.write('<')
-                out.write(tag)
+                write = self._output.write
+                write('<')
+                write(tag)
 
                 has_rel = False
                 has_href = False
@@ -452,19 +452,19 @@ class SafeHtmlParser(HTMLParser):
                             case RelAction.Keep:
                                 pass
 
-                    out.write(' ')
-                    out.write(attr_name)
+                    write(' ')
+                    write(attr_name)
                     if attr_value is not None:
-                        out.write('="')
-                        out.write(h(attr_value))
-                        out.write('"')
+                        write('="')
+                        write(h(attr_value))
+                        write('"')
 
                 if not has_rel and tag == 'a' and self._rel_action != RelAction.Keep and has_href:
-                    out.write(' rel="')
-                    out.write(h(self._rel))
-                    out.write('"')
+                    write(' rel="')
+                    write(h(self._rel))
+                    write('"')
 
-                out.write('>')
+                write('>')
 
         if tag in _SELF_CLOSING:
             self._tag_stack.pop()
@@ -483,10 +483,10 @@ class SafeHtmlParser(HTMLParser):
             if not self._ignore and tag not in self._unwrap:
                 # Unexpected close tag!
                 # Browsers interpret this as an extra void element.
-                out = self._output
-                out.write('<')
-                out.write(tag)
-                out.write('>')
+                write = self._output.write
+                write('<')
+                write(tag)
+                write('>')
             return
 
         tagstack = self._tag_stack
@@ -502,13 +502,13 @@ class SafeHtmlParser(HTMLParser):
             if not self._ignore and tag not in self._unwrap:
                 # Unexpected close tag!
                 # Browsers interpret this as an extra empty element.
-                out = self._output
-                out.write('<')
-                out.write(tag)
-                out.write('>')
-                out.write('</')
-                out.write(tag)
-                out.write('>')
+                write = self._output.write
+                write('<')
+                write(tag)
+                write('>')
+                write('</')
+                write(tag)
+                write('>')
 
     def _handle_endtag(self, tag: str) -> None:
         if self._ignore:
@@ -516,10 +516,10 @@ class SafeHtmlParser(HTMLParser):
             return
 
         if tag not in self._unwrap:
-            out = self._output
-            out.write('</')
-            out.write(tag)
-            out.write('>')
+            write = self._output.write
+            write('</')
+            write(tag)
+            write('>')
 
     def handle_data(self, data: str) -> None:
         if self._ignore:
