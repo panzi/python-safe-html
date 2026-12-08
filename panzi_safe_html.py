@@ -547,7 +547,7 @@ def safe_html(
     Args:
         html: The unsafe HTML to clean up.
 
-        allowed: The allowed HTML tags and their allowed attributes (`Mapping[str|None, Iterable[str]]`).
+        allowed: The allowed HTML tags and their allowed attributes (`Mapping[str|None, Container[str]]`).
           Common attributes that are allowed on all elements are passed via the `None` key. Instead of a
           mapping you can pass a list of tag names (`list[str]`) and it will take default allowed attributes
           for those tags.
