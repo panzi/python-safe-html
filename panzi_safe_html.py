@@ -410,7 +410,7 @@ class SafeHtmlParser(HTMLParser):
                             if aname == 'href':
                                 has_href = True
 
-                            # TODO: only allow certain origins
+                            # TODO: allow-list for origins?
 
                     elif has_srcset and aname == 'srcset':
                         if attr_value is not None:
@@ -454,10 +454,10 @@ class SafeHtmlParser(HTMLParser):
 
                     out.write(' ')
                     out.write(attr_name)
-                    out.write('="')
-                    if attr_value:
+                    if attr_value is not None:
+                        out.write('="')
                         out.write(h(attr_value))
-                    out.write('"')
+                        out.write('"')
 
                 if not has_rel and tag == 'a' and self._rel_action != RelAction.Keep and has_href:
                     out.write(' rel="')
