@@ -1,6 +1,7 @@
-# Safe HTML
+# Panzi Safe HTML
 
-[![Test Status](https://img.shields.io/github/actions/workflow/status/panzi/python-safe-html/tests.yml)](https://github.com/panzi/python-safe-html/actions/workflows/tests.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/panzi/python-safe-html/tests.yml?branch=main&logo=github&label=CI)](https://github.com/panzi/python-safe-html/actions/workflows/tests.yml)
+[![pypi](https://img.shields.io/pypi/v/panzi-safe-html.svg)](https://pypi.org/project/panzi-safe-html/)
 [![Release](https://img.shields.io/github/v/tag/panzi/python-safe-html)](https://github.com/panzi/python-safe-html/tags)
 [![GNU Lesser General Public License Version 2.1](https://img.shields.io/github/license/panzi/python-safe-html?_=1)](https://github.com/panzi/python-safe-html/blob/main/LICENSE.txt)
 
@@ -13,8 +14,28 @@ and end tags.
 
 This is based on an allow-list for tags and attributes. Unknown tags/attributes
 are discarded. You can pass your own list of tags/attributes in case you need
-something different than the defaults. The defaults do not include SVG or MathML
-support.
+something different than the defaults. The defaults do not support SVG or MathML.
+
+## Installation
+
+<table>
+<thead>
+<tr><th>pip</th><th>uv</th></tr>
+</thead>
+<tbody><tr><td>
+
+```
+pip install panzi-safe-html
+```
+
+</td><td>
+
+```
+uv add panzi-safe-html
+```
+
+</td></tr></tbody>
+</table>
 
 ## Examples
 
@@ -126,6 +147,11 @@ def safe_html(
 ) -> str:
 ```
 
+Remove unsafe constucts like scripts, styles, and forms form HTML.
+
+Any `Container[str]` parameter is probably best passed as `set[str]`, because the `in` operator
+is used on it a lot.
+
 **Args:**
 
 * **html:** The unsafe HTML to clean up.
@@ -155,6 +181,7 @@ def safe_html(
 
 * **scripting:** If scripting is False (the default), the content of the noscript element
   is parsed normally; if it’s true, it’s returned as is without being parsed.
+  Requires Python >=3.14.1
 
 **Returns:** The cleaned safe HTML.
 
