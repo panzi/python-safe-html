@@ -161,16 +161,16 @@ def safe_html(
 ```Python
 class SafeHtmlParser(HTMLParser):
     def __init__(
-            self,
-            output: TextIO,
-            *,
-            allowed: Mapping[str|None, Container[str]]|list[str]|set[str] = DEFAULT_ALLOWED,
-            allowed_schemes: Container[str] = DEFAULT_ALLOWED_SCHEMES,
-            allow_data: bool = False,
-            unwrap: Container[str] = DEFAULT_UNWRAP,
-            rel: str = DEFAULT_REL,
-            rel_action: RelAction = RelAction.Replace,
-            scripting: bool = False,
+        self,
+        output: TextIO,
+        *,
+        allowed: Mapping[str|None, Container[str]]|list[str]|set[str]|frozenset[str] = DEFAULT_ALLOWED,
+        allowed_schemes: Container[str] = DEFAULT_ALLOWED_SCHEMES,
+        allow_data: bool = False,
+        unwrap: Container[str] = DEFAULT_UNWRAP,
+        rel: str = DEFAULT_REL,
+        rel_action: RelAction = RelAction.Replace,
+        scripting: bool = False,
     ) -> None:
       ...
 
