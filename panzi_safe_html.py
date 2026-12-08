@@ -297,7 +297,15 @@ class SafeHtmlParser(HTMLParser):
             rel_action: RelAction = RelAction.Replace,
             scripting: bool = False,
     ) -> None:
-        super().__init__(convert_charrefs=True, scripting=scripting)
+        kwdefaults = HTMLParser.__init__.__kwdefaults__
+        if kwdefaults is not None and 'scripting' in kwdefaults:
+            super().__init__(convert_charrefs=True, scripting=scripting)
+        else:
+            # try to support Python >=3.5, but not tested
+            if scripting:
+                raise ValueError('scripting parameter is not supported on your Python version')
+
+            super().__init__(convert_charrefs=True)
 
         self._output = output
         self._ignore = 0
@@ -544,6 +552,9 @@ def safe_html(
 ) -> str:
     """Remove unsafe constucts like scripts, styles, and forms form HTML.
 
+    Any `Container[str]` parameter is probably best passed as `set[str]`, because the `in` operator
+    is used on it a lot.
+
     Args:
         html: The unsafe HTML to clean up.
 
@@ -572,6 +583,7 @@ def safe_html(
 
         scripting: If scripting is False (the default), the content of the noscript element
           is parsed normally; if it’s true, it’s returned as is without being parsed.
+          Requires Python >=3.14.1
 
     Returns:
         The cleaned safe HTML.
@@ -627,7 +639,7 @@ def main() -> None:
                     help='[default: replace]')
     ap.add_argument('--allowed', metavar='"TAG,TAG:ATTR ATTR...,..."', type=_parse_allowed_tags, default=DEFAULT_ALLOWED)
     ap.add_argument('--allowed-schemes', metavar='http,https,mailto,...', type=_parse_comma_list, default=DEFAULT_ALLOWED_SCHEMES,
-                    help=f'[default: {','.join(DEFAULT_ALLOWED_SCHEMES)}]')
+                    help=f'[default: {",".join(DEFAULT_ALLOWED_SCHEMES)}]')
     ap.add_argument('--allow-data', action='store_true', default=False)
     ap.add_argument('--unwrap', metavar='TAG,TAG,...', type=_parse_comma_list, default=DEFAULT_UNWRAP)
     ap.add_argument('--scripting', action='store_true', default=False)
