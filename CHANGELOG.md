@@ -13,8 +13,8 @@
 
 # 1.0.3 - 2026-12-08
 
-- Correctly handle URL-attributes of not normally allowed tags when the tags are
-  allowed via passing a `list` or `set` to `allowed`.
+- Correctly handle URL-attributes of not normally allowed elements if
+  allowed via the `allowed` parameter.
 - Documentation fixes.
 - Also run type checking on tests.
 - Support old Python versions where the `HTMLParser` has no `scripting`
