@@ -537,8 +537,7 @@ class SafeHtmlParser(HTMLParser):
                 write = self._write
                 write('<')
                 write(tag)
-                write('>')
-                write('</')
+                write('></')
                 write(tag)
                 write('>')
 
