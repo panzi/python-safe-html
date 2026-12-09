@@ -559,6 +559,9 @@ class SafeHtmlParser(HTMLParser):
         self._write(h(data))
 
     def handle_pi(self, data: str) -> None:
+        if self._ignore:
+            return
+
         allowed_pis = self._allowed_pis
 
         if not allowed_pis:
@@ -578,6 +581,9 @@ class SafeHtmlParser(HTMLParser):
             write('>')
 
     def handle_comment(self, data: str) -> None:
+        if self._ignore:
+            return
+
         if self._allow_comments:
             write = self._write
             write('<!--')

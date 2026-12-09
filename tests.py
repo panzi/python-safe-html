@@ -129,6 +129,12 @@ alert("pwned")
         'result': 'Hello<!-- foo\n bar --> World',
     },
     {
+        'name': 'ignore comments in dropped element',
+        'args': { 'allow_comments': True },
+        'html': 'Hello<dropped-element><!-- comment --></dropped-element> World',
+        'result': 'Hello World',
+    },
+    {
         'name': 'strip processing instructions',
         'html': '''<?xml version="1.0" encoding="UTF-8"?>\n<b onclick="alert('pwned')">Hello <?start name="foo">World<?end></b>''',
         'result': '\n<b>Hello World</b>',
@@ -138,6 +144,12 @@ alert("pwned")
         'args': { 'allowed_pis': { 'start', 'end' } },
         'html': '''<?xml version="1.0" encoding="UTF-8"?>\n<b onclick="alert('pwned')">Hello <?start name="foo">World<?end></b>''',
         'result': '\n<b>Hello <?start name="foo">World<?end></b>',
+    },
+    {
+        'name': 'ignore processing instructions in dropped element',
+        'args': { 'allowed_pis': { 'start', 'end' } },
+        'html': 'Hello<dropped-element><?start name="foo">text<?end></dropped-element> World',
+        'result': 'Hello World',
     },
 
     # TODO: more tests
