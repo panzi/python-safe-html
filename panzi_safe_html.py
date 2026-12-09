@@ -556,9 +556,14 @@ class SafeHtmlParser(HTMLParser):
         if self._ignore:
             return
 
-        self._output.write(h(data))
+        self._write(h(data))
 
     def handle_pi(self, data: str) -> None:
+        allowed_pis = self._allowed_pis
+
+        if not allowed_pis:
+            return
+
         m = NAME_RE.match(data)
 
         if m is None:
@@ -566,7 +571,7 @@ class SafeHtmlParser(HTMLParser):
 
         tag = m[0]
 
-        if tag in self._allowed_pis:
+        if tag in allowed_pis:
             write = self._write
             write('<?')
             write(data)
