@@ -141,19 +141,23 @@ python -m panzi_safe_html unsafe.html --output safe.html
 
 ```Python
 def safe_html(
-        html: str,
-        *,
-        allowed: Mapping[str|None, Container[str]]|list[str]|set[str]|frozenset[str] = DEFAULT_ALLOWED,
-        allowed_schemes: Container[str] = DEFAULT_ALLOWED_SCHEMES,
-        allow_data: bool = False,
-        unwrap: Container[str] = DEFAULT_UNWRAP,
-        rel: str = DEFAULT_REL,
-        rel_action: RelAction = RelAction.Replace,
-        scripting: bool = False,
+    html: str,
+    *,
+    allowed: Mapping[str|None, Container[str]]|list[str]|set[str]|frozenset[str] = DEFAULT_ALLOWED,
+    allowed_pis: Container[str] = DEFAULT_ALLOWED_PIS,
+    allowed_schemes: Container[str] = DEFAULT_ALLOWED_SCHEMES,
+    allow_comments: bool = False,
+    allow_data: bool = False,
+    unwrap: Container[str] = DEFAULT_UNWRAP,
+    rel: str = DEFAULT_REL,
+    rel_action: RelAction = RelAction.Replace,
+    scripting: bool = False,
 ) -> str:
 ```
 
 Remove unsafe constucts like scripts, styles, and forms form HTML.
+
+Does not support namespaces.
 
 Any `Container[str]` parameter is probably best passed as `set[str]`, because the `in` operator
 is used on it a lot.
@@ -167,9 +171,13 @@ is used on it a lot.
   mapping you can pass a list of tag names (`list[str]|set[str]|frozenset[str]`) and it will take
   default allowed attributes for those tags.
 
+* **allowed_pis:** Allowed processing instructions. Default: `{}`
+
 * **allowed_schemes:** The URL schemes that are allowed in links and embedded media. Relative (`/foo`,
   `bar.html`, `#element`) and scheme-relative (`//example.com/`) URLs are always allowed.
   Default: `{'http', 'https', 'mailto'}`
+
+* **allow_comments:** Allow `<!-- comments -->`. Default: `False`
 
 * **allow_data:** Allow `data-*` attributes. Default: `False`
 
@@ -198,7 +206,9 @@ class SafeHtmlParser(HTMLParser):
         output: TextIO,
         *,
         allowed: Mapping[str|None, Container[str]]|list[str]|set[str]|frozenset[str] = DEFAULT_ALLOWED,
+        allowed_pis: Container[str] = DEFAULT_ALLOWED_PIS,
         allowed_schemes: Container[str] = DEFAULT_ALLOWED_SCHEMES,
+        allow_comments: bool = False,
         allow_data: bool = False,
         unwrap: Container[str] = DEFAULT_UNWRAP,
         rel: str = DEFAULT_REL,

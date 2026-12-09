@@ -9,7 +9,9 @@ import unittest
 
 class Args(TypedDict):
     allowed: NotRequired[Mapping[str|None, Container[str]]|list[str]|set[str]|frozenset[str]]
+    allowed_pis: NotRequired[Container[str]]
     allowed_schemes: NotRequired[Container[str]]
+    allow_comments: NotRequired[bool]
     allow_data: NotRequired[bool]
     unwrap: NotRequired[Container[str]]
     rel: NotRequired[str]
@@ -114,6 +116,28 @@ alert("pwned")
         'name': 'cdata',
         'html': '<![CDATA[ <foo> ]]>',
         'result': '',
+    },
+    {
+        'name': 'strip comments',
+        'html': 'Hello<!-- foo\n bar --> World',
+        'result': 'Hello World',
+    },
+    {
+        'name': 'allow comments',
+        'args': { 'allow_comments': True },
+        'html': 'Hello<!-- foo\n bar --> World',
+        'result': 'Hello<!-- foo\n bar --> World',
+    },
+    {
+        'name': 'strip processing instructions',
+        'html': '''<?xml version="1.0" encoding="UTF-8"?>\n<b onclick="alert('pwned')">Hello <?start name="foo">World<?end></b>''',
+        'result': '\n<b>Hello World</b>',
+    },
+    {
+        'name': 'allow certain processing instructions',
+        'args': { 'allowed_pis': { 'start', 'end' } },
+        'html': '''<?xml version="1.0" encoding="UTF-8"?>\n<b onclick="alert('pwned')">Hello <?start name="foo">World<?end></b>''',
+        'result': '\n<b>Hello <?start name="foo">World<?end></b>',
     },
 
     # TODO: more tests

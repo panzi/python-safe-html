@@ -24,7 +24,26 @@ from html.parser import HTMLParser
 from io import StringIO
 from urllib.parse import urlparse
 
+import re
+
 __all__ = 'RelAction', 'SafeHtmlParser', 'safe_html',
+
+NAME_START_CHAR = r'''
+    : | [A-Z] | _ | [a-z] | [\xC0-\xD6] | [\xD8-\xF6] |
+    [\u00F8-\u02FF] | [\u0370-\u037D] | [\u037F-\u1FFF] |
+    [\u200C-\u200D] | [\u2070-\u218F] | [\u2C00-\u2FEF] |
+    [\u3001-\uD7FF] | [\uF900-\uFDCF] | [\uFDF0-\uFFFD] |
+    [\U00010000-\U000EFFFF]
+'''
+
+NAME_CHAR = f'''
+    {NAME_START_CHAR} | - | \\. | [0-9] | \xB7 | [\u0300-\u036F] |
+    [\u203F-\u2040]
+'''
+
+NAME = f'(?:{NAME_START_CHAR}) (?:{NAME_CHAR})*'
+
+NAME_RE = re.compile(NAME, re.VERBOSE)
 
 class RelAction(Enum):
     Keep = 'keep'
@@ -95,6 +114,8 @@ _URL_ATTRS: dict[str, Container[str]] = {
 _EMPTY_SET: Container[str] = frozenset()
 
 _TD_ATTRS = frozenset(('colspan', 'rowspan'))
+
+DEFAULT_ALLOWED_PIS: Final[Container[str]] = frozenset()
 
 DEFAULT_ALLOWED_SCHEMES: Final[Container[str]] = frozenset(('http', 'https', 'mailto'))
 
@@ -264,8 +285,10 @@ class SafeHtmlParser(HTMLParser):
     """
 
     __slots__ = (
+        '_allow_comments',
         '_allow_data',
         '_allowed',
+        '_allowed_pis',
         '_allowed_schemes',
         '_ignore',
         '_output',
@@ -275,8 +298,10 @@ class SafeHtmlParser(HTMLParser):
         '_unwrap',
     )
 
+    _allow_comments: bool
     _allow_data: bool
     _allowed: Mapping[str|None, Container[str]]
+    _allowed_pis: Container[str]
     _allowed_schemes: Container[str]
     _ignore: int
     _output: TextIO
@@ -290,7 +315,9 @@ class SafeHtmlParser(HTMLParser):
             output: TextIO,
             *,
             allowed: Mapping[str|None, Container[str]]|list[str]|set[str]|frozenset[str] = DEFAULT_ALLOWED,
+            allowed_pis: Container[str] = DEFAULT_ALLOWED_PIS,
             allowed_schemes: Container[str] = DEFAULT_ALLOWED_SCHEMES,
+            allow_comments: bool = False,
             allow_data: bool = False,
             unwrap: Container[str] = DEFAULT_UNWRAP,
             rel: str = DEFAULT_REL,
@@ -317,10 +344,12 @@ class SafeHtmlParser(HTMLParser):
         else:
             self._allowed = allowed
 
+        self._allowed_pis = allowed_pis
         self._allowed_schemes = allowed_schemes
         self._unwrap = unwrap
         self._rel = rel
         self._rel_action = rel_action
+        self._allow_comments = allow_comments
         self._allow_data = allow_data
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -527,6 +556,34 @@ class SafeHtmlParser(HTMLParser):
 
         self._output.write(h(data))
 
+    def handle_pi(self, data: str) -> None:
+        m = NAME_RE.match(data)
+
+        if m is None:
+            return
+
+        tag = m[0]
+
+        if tag in self._allowed_pis:
+            write = self._output.write
+            write('<?')
+            write(data)
+            write('>')
+
+    def handle_comment(self, data: str) -> None:
+        if self._allow_comments:
+            write = self._output.write
+            write('<!--')
+            write(data)
+            write('-->')
+
+    # NOTE: The Python HTML parser can't correctly parse declarations like this:
+    #
+    # <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 3.0//EN"
+    # [ <!ENTITY % HTML.Recommended "INCLUDE"> ] >
+    #                                        ^
+    #             It stops parsing here! ----|
+
     def close(self) -> None:
         super().close()
         tagstack = self._tag_stack
@@ -543,7 +600,9 @@ def safe_html(
         html: str,
         *,
         allowed: Mapping[str|None, Container[str]]|list[str]|set[str]|frozenset[str] = DEFAULT_ALLOWED,
+        allowed_pis: Container[str] = DEFAULT_ALLOWED_PIS,
         allowed_schemes: Container[str] = DEFAULT_ALLOWED_SCHEMES,
+        allow_comments: bool = False,
         allow_data: bool = False,
         unwrap: Container[str] = DEFAULT_UNWRAP,
         rel: str = DEFAULT_REL,
@@ -551,6 +610,8 @@ def safe_html(
         scripting: bool = False,
 ) -> str:
     """Remove unsafe constucts like scripts, styles, and forms form HTML.
+
+    Does not support namespaces.
 
     Any `Container[str]` parameter is probably best passed as `set[str]`, because the `in` operator
     is used on it a lot.
@@ -563,9 +624,13 @@ def safe_html(
           mapping you can pass a list of tag names (`list[str]|set[str]|frozenset[str]`) and it will take
           default allowed attributes for those tags.
 
+        allowed_pis: Allowed processing instructions. Default: `{}`
+
         allowed_schemes: The URL schemes that are allowed in links and embedded media. Relative (`/foo`,
           `bar.html`, `#element`) and scheme-relative (`//example.com/`) URLs are always allowed.
           Default: `{'http', 'https', 'mailto'}`
+
+        allow_comments: Allow <!-- comments -->. Default: `False`
 
         allow_data: Allow `data-*` attributes. Default: `False`
 
@@ -593,7 +658,9 @@ def safe_html(
     parser = SafeHtmlParser(
         fp,
         allowed = allowed,
+        allowed_pis = allowed_pis,
         allowed_schemes = allowed_schemes,
+        allow_comments = allow_comments,
         allow_data = allow_data,
         unwrap = unwrap,
         rel = rel,
@@ -638,8 +705,10 @@ def main() -> None:
     ap.add_argument('--rel-action', choices=[ra.value for ra in RelAction], default='replace',
                     help='[default: replace]')
     ap.add_argument('--allowed', metavar='"TAG,TAG:ATTR ATTR...,..."', type=_parse_allowed_tags, default=DEFAULT_ALLOWED)
+    ap.add_argument('--allowed-pis', metavar="TAG,...", type=_parse_comma_list, default=DEFAULT_ALLOWED_PIS)
     ap.add_argument('--allowed-schemes', metavar='http,https,mailto,...', type=_parse_comma_list, default=DEFAULT_ALLOWED_SCHEMES,
                     help=f'[default: {",".join(DEFAULT_ALLOWED_SCHEMES)}]')
+    ap.add_argument('--allow-comments', action='store_true', default=False)
     ap.add_argument('--allow-data', action='store_true', default=False)
     ap.add_argument('--unwrap', metavar='TAG,TAG,...', type=_parse_comma_list, default=DEFAULT_UNWRAP)
     ap.add_argument('--scripting', action='store_true', default=False)
@@ -649,7 +718,9 @@ def main() -> None:
     args = ap.parse_args()
     files: list[str] = args.files
     allowed: Mapping[str|None, Container[str]] = args.allowed
+    allowed_pis: frozenset[str] = frozenset(args.allowed_pis)
     allowed_schemes: frozenset[str] = frozenset(args.allowed_schemes)
+    allow_comments: bool = args.allow_comments
     allow_data: bool = args.allow_data
     unwrap: frozenset[str] = frozenset(args.unwrap)
     rel: str = args.rel
@@ -670,7 +741,9 @@ def main() -> None:
                     safe_html(
                         html,
                         allowed = allowed,
+                        allowed_pis = allowed_pis,
                         allowed_schemes = allowed_schemes,
+                        allow_comments = allow_comments,
                         allow_data = allow_data,
                         unwrap = unwrap,
                         rel = rel,
@@ -684,7 +757,9 @@ def main() -> None:
                 safe_html(
                     html,
                     allowed = allowed,
+                    allowed_pis = allowed_pis,
                     allowed_schemes = allowed_schemes,
+                    allow_comments = allow_comments,
                     allow_data = allow_data,
                     unwrap = unwrap,
                     rel = rel,
