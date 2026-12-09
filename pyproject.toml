@@ -1,6 +1,6 @@
 [project]
 name = "panzi-safe-html"
-version = "1.0.4"
+version = "1.1.0"
 description = "Strip HTML of unsafe constructs."
 readme = "README.md"
 requires-python = ">=3.10"
