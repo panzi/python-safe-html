@@ -17,7 +17,7 @@
 #    License along with this library; if not, see <https://www.gnu.org/licenses/>.
 
 from typing import Final, TextIO, Self
-from collections.abc import Container, Mapping
+from collections.abc import Callable, Container, Mapping
 from enum import Enum
 from html import escape as h
 from html.parser import HTMLParser
@@ -296,6 +296,7 @@ class SafeHtmlParser(HTMLParser):
         '_rel_action',
         '_tag_stack',
         '_unwrap',
+        '_write',
     )
 
     _allow_comments: bool
@@ -309,6 +310,7 @@ class SafeHtmlParser(HTMLParser):
     _rel: str
     _tag_stack: list[str]
     _unwrap: Container[str]
+    _write: Callable[[str], int]
 
     def __init__(
             self,
@@ -335,6 +337,7 @@ class SafeHtmlParser(HTMLParser):
             super().__init__(convert_charrefs=True)
 
         self._output = output
+        self._write = output.write
         self._ignore = 0
         self._tag_stack = []
 
@@ -407,7 +410,7 @@ class SafeHtmlParser(HTMLParser):
                 has_srcset = tag in _SRCSET_TAGS
                 allow_data = self._allow_data
 
-                write = self._output.write
+                write = self._write
                 write('<')
                 write(tag)
 
@@ -512,7 +515,7 @@ class SafeHtmlParser(HTMLParser):
             if not self._ignore and tag not in self._unwrap:
                 # Unexpected close tag!
                 # Browsers interpret this as an extra void element.
-                write = self._output.write
+                write = self._write
                 write('<')
                 write(tag)
                 write('>')
@@ -531,7 +534,7 @@ class SafeHtmlParser(HTMLParser):
             if not self._ignore and tag not in self._unwrap:
                 # Unexpected close tag!
                 # Browsers interpret this as an extra empty element.
-                write = self._output.write
+                write = self._write
                 write('<')
                 write(tag)
                 write('>')
@@ -545,7 +548,7 @@ class SafeHtmlParser(HTMLParser):
             return
 
         if tag not in self._unwrap:
-            write = self._output.write
+            write = self._write
             write('</')
             write(tag)
             write('>')
@@ -565,14 +568,14 @@ class SafeHtmlParser(HTMLParser):
         tag = m[0]
 
         if tag in self._allowed_pis:
-            write = self._output.write
+            write = self._write
             write('<?')
             write(data)
             write('>')
 
     def handle_comment(self, data: str) -> None:
         if self._allow_comments:
-            write = self._output.write
+            write = self._write
             write('<!--')
             write(data)
             write('-->')
