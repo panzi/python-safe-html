@@ -44,6 +44,7 @@ NAME_CHAR = f'''
 NAME = f'(?:{NAME_START_CHAR}) (?:{NAME_CHAR})*'
 
 NAME_RE = re.compile(NAME, re.VERBOSE)
+NAME_match = NAME_RE.match
 
 class RelAction(Enum):
     Keep = 'keep'
@@ -567,7 +568,7 @@ class SafeHtmlParser(HTMLParser):
         if not allowed_pis:
             return
 
-        m = NAME_RE.match(data)
+        m = NAME_match(data)
 
         if m is None:
             return
